@@ -1,0 +1,7 @@
+{
+  "name": "video-novedades",
+  "description": "Vídeo de novedades de una plataforma, automático: recoge las mejoras (Koralya, .md o guía), las graba en la demo y monta un vídeo 1080p con zoom, efectos de sonido, subtítulos y voz ElevenLabs opcional.",
+  "version": "1.0.0",
+  "author": { "name": "Adrian Rodriguez" },
+  "repository": "https://github.com/adrianrodriguez-alt/koralya-plugins"
+}
