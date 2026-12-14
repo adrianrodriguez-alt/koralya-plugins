@@ -1,0 +1,20 @@
+<div id="koralya-demo-bande" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:6px;font:600 12px/1 system-ui,-apple-system,'Segoe UI',sans-serif;background:#1e2530;color:#fff;border-radius:999px;padding:6px 6px 6px 12px;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:calc(100vw - 24px)">
+  <span style="letter-spacing:.06em;white-space:nowrap">{{ texto }}</span>
+  {% if puede_reiniciar %}
+  {# Confirmación en dos clics, sin ventana nativa del navegador (las pruebas automáticas las tratan como fallo) #}
+  <form method="post" action="/__demo__/reinitialiser/" style="margin:0"
+        onsubmit="var b=this.querySelector('button');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer ?';setTimeout(function(){delete b.dataset.ok;b.textContent='↺ Réinitialiser'},4000);return false}return true">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><input type="hidden" name="next" value="{{ volver }}">
+    <button type="submit" title="Remettre toutes les données de démo comme au début (deux clics)" style="border:0;background:#e11d48;color:#fff;border-radius:999px;padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap">↺ Réinitialiser</button>
+  </form>
+  {% if testers %}
+  <form method="post" action="/__demo__/emails/" style="margin:0;display:flex">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><input type="hidden" name="next" value="{{ volver }}">
+    <select name="destino" onchange="this.form.submit()" title="À qui arrivent les e-mails envoyés depuis la démo" style="border:0;background:#334155;color:#fff;border-radius:999px;padding:5px 8px;font:inherit;max-width:280px;cursor:pointer">
+      <option value="nadie" {% if destino == "nadie" %}selected{% endif %}>✉ e-mails : personne</option>
+      {% for t in testers %}<option value="{{ t }}" {% if destino == t %}selected{% endif %}>✉ {{ t }}</option>{% endfor %}
+    </select>
+  </form>
+  {% endif %}
+  {% endif %}
+</div>

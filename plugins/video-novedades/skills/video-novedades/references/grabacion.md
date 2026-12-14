@@ -21,27 +21,24 @@ Fuera de cualquier repositorio (o con la carpeta en `.gitignore`):
  "empresa_logos": ["logos/koralya.png"],
  "idioma": "fr", "desde": "30 octobre 2026",
  "base_url": "https://demo.cliente.koralya.com",
- "cookie": {"nombre": "sessionid", "fichero": "rec/session.txt"},
+ "cookie": {"nombre": "<slug>_demo_session", "fichero": "rec/session.txt"},
  "login": {"url": "/accounts/login/", "usuario": "demo@…", "clave": "…", "clics": ["label[for=p-ana]"]},
- "ocultar": ["#demo-bande", ".pwa-install-hint"],
+ "ocultar": ["#koralya-demo-bande", ".pwa-install-hint"],
  "movil": ["m623"],
  "guia_url": "https://claude.ai/artifact/…",
  "fuente": "Open Sans", "zoom": true, "sfx": true, "musica": "auto",
  "duracion_objetivo": null, "limite_caracteres": 8000}
 ```
-- **Acceso**: `cookie` (sesión creada por script en la demo, sin contraseña: ver abajo) **o** `login` (formulario; `clics` para elegir un perfil o aceptar cookies). Nunca producción con datos reales.
+- **`base_url` y acceso los da la skill `copia-demo`** (SKILL.md § 1 bis): la URL de la copia de demostración y la cookie de agente. `login` (formulario; `clics` para elegir un perfil o aceptar cookies) solo si la demo no es Django; nunca con contraseñas escritas en el chat. Nunca producción con datos reales.
 - `fuente`: la de la plataforma del cliente si es de Google Fonts (mírala en su CSS); si no, « Open Sans ».
 - `empresa_logos`: solo logos oficiales. Comprueba que el dominio es el de la empresa correcta (herahub.com resultó ser otra empresa).
 - `textos` (opcional) sustituye los textos de la intro/cierre: `intro_titulo`, `intro_desde`, `realizado`, `kicker`, `lateral`, `movil`, `outro_kicker`, `outro_titulo`.
 
-Sesión de demo sin contraseña (Django), para `cookie`:
-```python
-from django.contrib.sessions.backends.db import SessionStore
-from django.contrib.auth import get_user_model
-u = get_user_model().objects.get(username="demo"); s = SessionStore()
-s["_auth_user_id"] = str(u.pk); s["_auth_user_backend"] = "django.contrib.auth.backends.ModelBackend"
-s["_auth_user_hash"] = u.get_session_auth_hash(); s.create(); print(s.session_key)   # → rec/session.txt
+Sesión de agente sin contraseña, para `cookie` (comando de la app `koralya_demo` que instala `copia-demo`):
 ```
+python manage.py demo_sesion demo --settings=<paquete>.settings_demo --fichero <video>/rec/session.txt
+```
+El nombre de la cookie es el `SESSION_COOKIE_NAME` de `settings_demo.py` (`<slug>_demo_session`). La sesión va en cookie firmada: sobrevive a « Réinitialiser ».
 
 ## grabacion.json (sin escribir Python)
 ```json
@@ -72,9 +69,11 @@ print(r.close())
 - **Ritmo humano**: deja leer (1,5-2,5 s tras cada pantalla nueva), nada de saltos. 8-25 s por punto.
 - **Zoom**: sigue a los clics, `pasar` y `foco`. Señala con `pasar`/`foco` lo que hay que mirar tras un clic (una ventana que se abre en otro sitio, un total que cambia), si no el zoom se queda en el botón.
 - **Locale del cliente** (`fr-FR` por defecto): si una fecha sale en formato de EE. UU., repite la toma.
-- **Ocultar** la banda de demo y avisos flotantes (`ocultar`).
+- **Ocultar** la banda de demo (`#koralya-demo-bande`) y avisos flotantes (`ocultar`).
 - **Errores**: `rec/<id>.json` → `errs` (JS, ventanas nativas, HTTP ≥ 400). **No se maquillan**: se anota, el punto sale del vídeo y se avisa al usuario para corregirlo en la aplicación.
-- **Puntos que consumen datos** (enviar, validar, rescindir): una sola toma, en orden; al acabar, restaurar la demo («Réinitialiser»).
+- **Partir del instantáneo**: `verificar_demo.py <url> --cookie … --reiniciar` (skill copia-demo) antes de la primera toma.
+- **Puntos que consumen datos** (enviar, validar, rescindir): una sola toma, en orden; al acabar, restaurar la demo (« Réinitialiser », igual).
+- **Correos**: deja « ✉ e-mails : personne » salvo que el punto enseñe un correo recibido; entonces elige al tester del equipo, nunca otra dirección.
 - En un servidor que sirve producción: `nice -n 10 python grabar.py …`.
 
 ## Revisión (obligatoria)

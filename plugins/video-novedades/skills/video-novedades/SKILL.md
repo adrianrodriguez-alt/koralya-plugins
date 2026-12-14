@@ -14,12 +14,21 @@ Habla con el usuario en **castellano**. El vídeo va en el idioma del cliente (n
 
 **Hazlo todo, pregunta poco.** Solo pregunta lo que no puedes saber (paso 1). Lo demás lo decides tú y lo cuentas al final.
 
+**Siempre en la copia de demostración, y siempre pasando por la skill `copia-demo`.** Es la instancia de pruebas de cada plataforma (datos ficticios, banda DÉMO, « Réinitialiser », correos solo a testers, externos bloqueados) y es donde se graba. Antes de grabar nada (paso 1 bis), compruébala con esa skill; si no existe, se monta sola. Nunca se graba en producción ni con datos reales, aunque lo pidan.
+
 ## 1. Arranque (las únicas preguntas)
 En UNA sola pregunta, y solo lo que no esté claro ya:
 - **Cliente y periodo** (desde qué reunión). Compruébalo tú con `get_periodo` / `get_novedades_instructions`, no de memoria.
-- **Dónde grabar**: URL de la copia de demostración y cómo entrar (cookie de sesión, usuario/clave o perfil). **Nunca producción con datos reales.**
+- **Plataforma**: la URL de su copia de demostración si la sabes, o la carpeta del código. No preguntes contraseñas: el acceso lo da `copia-demo` (cookie de agente).
 - **Duración** (opcional): si no la dan, la decide la cantidad y complejidad de mejoras (`mejoras.py estimar`).
 - **Voz**: comprueba tú `voz.py estado`. Si no hay clave de ElevenLabs, díselo en una línea con dónde ponerla (el script imprime cómo) y **sigue sin voz**: no bloquea nada.
+
+## 1 bis. Copia de demostración (obligatorio, automático)
+Invoca la skill **`copia-demo:copia-demo`** (herramienta Skill) en modo automático con la URL o la carpeta del proyecto. Ella:
+- ejecuta `verificar_demo.py`; si responde « DEMO LISTA », te devuelve la URL, la cookie (`<slug>_demo_session`) y el fichero con su valor (`demo_sesion`);
+- si no hay demo o falla algo, **la monta o la arregla sin que nadie lo pida** (en local con el código del proyecto; el servidor, solo con el sí del usuario) y después te devuelve lo mismo.
+Si el plugin `copia-demo` no está instalado, dile al usuario `/plugin install copia-demo@koralya` y para: no se graba sin demo.
+Comprueba también que los datos de « Prueba » de cada mejora existen en la demo; si faltan, añádelos al `seed_demo` (con `copia-demo`) y rehaz el instantáneo antes de grabar.
 
 ## 2. Lista de mejoras → `mejoras.json`
 references/fuentes.md. En orden de preferencia:
@@ -30,7 +39,7 @@ Solo lo que el cliente **ve o usa**; nunca importes de dinero de Koralya. Orden 
 Después: `mejoras.py estimar mejoras.json [--duracion S] [--con-voz]` y enséñale al usuario la lista con la duración estimada. Si propone quitar o agrupar, pregúntale.
 
 ## 3. Carpeta de trabajo y `video.json`
-Fuera de cualquier repositorio (scratchpad o carpeta del cliente con `video/` en `.gitignore`). references/grabacion.md § video.json: cliente (nombre, logo, color), idioma, fecha « desde », URL de la demo y acceso, selectores a ocultar (banda DÉMO, avisos PWA), puntos de móvil, enlace a la guía.
+Fuera de cualquier repositorio (scratchpad o carpeta del cliente con `video/` en `.gitignore`). references/grabacion.md § video.json: cliente (nombre, logo, color), idioma, fecha « desde », URL de la demo y cookie de agente que te dio `copia-demo`, selectores a ocultar (`#koralya-demo-bande`, avisos PWA), puntos de móvil, enlace a la guía.
 
 ## 4. Grabar cada punto en la demo
 references/grabacion.md. Un guion por punto en `grabacion.json` (o `rec/<id>.py` con `rec_lib.Rec` si hay lógica):
@@ -38,7 +47,7 @@ references/grabacion.md. Un guion por punto en `grabacion.json` (o `rec/<id>.py`
 - `pasar`/`foco` sobre lo que hay que mirar: el zoom lo sigue;
 - `python "<skill>/scripts/grabar.py" <carpeta>` y **mira 2-3 fotogramas de cada `rec/<id>.mp4`**.
 Si un punto da errores (`rec/<id>.json` → `errs`) o la pantalla está rota: **no lo maquilles**. Avisa al usuario, sácalo del vídeo y sigue.
-Los puntos que consumen datos se graban una vez y en orden; al acabar, se restaura la demo.
+Antes de grabar, « Réinitialiser » (`verificar_demo.py <url> --cookie … --reiniciar`) para partir del instantáneo. Los puntos que consumen datos se graban una vez y en orden; al acabar, otra vez « Réinitialiser ».
 
 ## 5. Guiones y voz
 references/guion.md. `mejoras.py esqueleto-guion` crea `guiones.json` con el presupuesto de cada punto; escribe tú cada « texto »: Antes → Ahora → lo que se ve en la grabación, natural, en el idioma del cliente, sin leer la ficha. Contrasta cada guion con su grabación.

@@ -11,9 +11,9 @@ Uso (un script por punto, o grabar.py con un guion JSON):
 
 video.json (lo relevante aquí):
     "base_url": "https://<demo>",
-    "cookie": {"nombre": "sessionid", "fichero": "rec/session.txt"}      # sesión ya abierta, o bien
+    "cookie": {"nombre": "<slug>_demo_session", "fichero": "rec/session.txt"}   # cookie de agente de copia-demo, o bien
     "login": {"url": "/accounts/login/", "usuario": "…", "clave": "…", "clics": [], "sel_usuario": …, "sel_clave": …, "sel_entrar": …},
-    "ocultar": ["#demo-bande", ".pwa-hint"],   "locale": "fr-FR"
+    "ocultar": [".pwa-hint"],  (la banda #koralya-demo-bande se oculta siempre)   "locale": "fr-FR"
 rec/<id>.json guarda: marcas, clics (posición en % del viewport, para el zoom y los sonidos), tecleos, errores JS y duración.
 """
 import base64
@@ -117,7 +117,7 @@ class Rec:
             ck = cfg["cookie"]
             valor = ck.get("valor") or (self.T / ck["fichero"]).read_text(encoding="utf-8").strip()
             self.ctx.add_cookies([{"name": ck["nombre"], "value": valor, "domain": urlparse(self.base).hostname, "path": "/"}])
-        self.ocultar = cfg.get("ocultar", [])
+        self.ocultar = list(dict.fromkeys(["#koralya-demo-bande", *cfg.get("ocultar", [])]))  # banda de copia-demo, siempre fuera del vídeo
         self.ctx.add_init_script(cursor_js(self.ocultar, (cfg.get("cliente") or {}).get("color", "#d67d22")))
         self.pg = self.ctx.new_page()
         if cfg.get("login") and not cfg.get("cookie"):

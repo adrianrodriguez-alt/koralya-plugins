@@ -1,0 +1,7 @@
+{
+  "name": "copia-demo",
+  "description": "Copia de demostración de una plataforma Django: base y datos ficticios propios, banda DÉMO con « Réinitialiser », correos solo a los testers, llamadas externas bloqueadas y sesión para agentes. Donde se prueba todo y se graban los vídeos.",
+  "version": "1.0.0",
+  "author": { "name": "Adrian Rodriguez" },
+  "repository": "https://github.com/adrianrodriguez-alt/koralya-plugins"
+}

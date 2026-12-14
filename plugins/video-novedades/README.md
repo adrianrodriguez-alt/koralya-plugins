@@ -24,7 +24,7 @@ Abre una conversación nueva y pídelo con tus palabras, por ejemplo « hazme el
 ## Requisitos
 - Python 3.11+ con `pip install playwright requests numpy imageio-ffmpeg`, Google Chrome (o `python -m playwright install chromium`) y `python -m playwright install ffmpeg`.
 - **Node.js 18+** para el montaje (Remotion se instala solo la primera vez).
-- Una **copia de demostración** de la plataforma con datos ficticios. Nunca se graba en producción con datos reales.
+- El plugin **copia-demo** (`/plugin install copia-demo@koralya`). El vídeo se graba siempre en la copia de demostración de la plataforma, con datos ficticios. Si la plataforma todavía no tiene demo, la skill la monta antes de grabar. Nunca se graba en producción.
 - **ElevenLabs** (opcional): la clave va en `~/.koralya/eleven.env`, con la línea `ELEVENLABS_API_KEY=…`. Sin clave, el vídeo sale con los pasos como subtítulos, y la voz se añade después sin volver a grabar.
 - **Remotion** es gratuito para empresas de hasta 3 personas. Si no es el caso, hace falta su licencia de empresa.
 

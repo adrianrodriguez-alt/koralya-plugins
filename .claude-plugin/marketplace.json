@@ -21,6 +21,11 @@
       "name": "video-novedades",
       "source": "./plugins/video-novedades",
       "description": "Vídeo de novedades automático: mejoras desde Koralya, .md o guía, grabadas en la demo y montadas en 1080p con zoom, sonido, subtítulos y voz ElevenLabs opcional."
+    },
+    {
+      "name": "copia-demo",
+      "source": "./plugins/copia-demo",
+      "description": "Copia de demostración de una plataforma Django: datos ficticios, banda DÉMO con « Réinitialiser », correos solo a testers y llamadas externas bloqueadas. La usa video-novedades antes de grabar."
     }
   ]
 }
